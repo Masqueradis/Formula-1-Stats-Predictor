@@ -24,7 +24,9 @@
     "sync:history:dump": "node src/scripts/importDumpHistory.js"
   },
   "jest": {
-    "setupFiles": ["<rootDir>/tests/setupEnv.js"],
+    "setupFiles": [
+      "<rootDir>/tests/setupEnv.js"
+    ],
     "coverageThreshold": {
       "**/src/services/probabilityService.js": {
         "statements": 60,
@@ -64,6 +66,7 @@
     "@socket.io/redis-adapter": "^8.3.0",
     "bcryptjs": "^3.0.3",
     "dotenv": "^17.4.2",
+    "ejs": "^7.0.2",
     "express": "^5.2.1",
     "express-rate-limit": "^8.7.2",
     "fast-xml-parser": "^5.11.1",

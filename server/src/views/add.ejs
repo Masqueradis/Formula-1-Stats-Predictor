@@ -1,0 +1,28 @@
+<%- include('partials/header') %>
+
+<h1>Добавить гонку</h1>
+
+<% if (error) { %>
+  <p class="error"><%= error %></p>
+<% } %>
+
+<form method="post" action="/add<%= token ? '?token=' + token : '' %>">
+  <label>Название
+    <input name="name" value="<%= values.name || '' %>" required maxlength="120">
+  </label>
+  <label>Трасса
+    <input name="circuit" value="<%= values.circuit || '' %>" required maxlength="120">
+  </label>
+  <label>Страна
+    <input name="country" value="<%= values.country || '' %>" maxlength="120">
+  </label>
+  <label>Дата (гггг-мм-дд)
+    <input name="date" type="date" value="<%= values.date || '' %>" required>
+  </label>
+  <label>Номер этапа
+    <input name="round" type="number" min="1" max="99" value="<%= values.round || '' %>">
+  </label>
+  <button type="submit">Добавить</button>
+</form>
+
+<%- include('partials/footer') %>

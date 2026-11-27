@@ -1,4 +1,5 @@
 const express = require('express');
+const path = require('path');
 const helmet = require('helmet');
 const corsMiddleware = require('./middleware/cors');
 const requestLogger = require('./middleware/requestLogger');
@@ -11,10 +12,14 @@ const app = express();
 
 app.set('trust proxy', 1);
 app.set('etag', false);
+app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, 'views'));
 
 app.use(helmet({ crossOriginResourcePolicy: false }));
 app.use(corsMiddleware);
 app.use(express.json());
+app.use(express.urlencoded({ extended: false }));
+app.use(express.static(path.join(__dirname, '..', 'public')));
 
 app.use('/api', (req, res, next) => {
   res.set('Cache-Control', 'no-store');
@@ -22,6 +27,8 @@ app.use('/api', (req, res, next) => {
 });
 
 app.use(requestLogger);
+
+app.use(require('./routes/pageRoutes'));
 
 app.get('/api/health', async (req, res) => {
   const redis = cacheService.isEnabled()

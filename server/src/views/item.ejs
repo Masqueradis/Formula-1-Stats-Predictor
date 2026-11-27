@@ -1,0 +1,15 @@
+<%- include('partials/header') %>
+
+<h1><%= race.name %></h1>
+
+<dl class="details">
+  <dt>Этап</dt><dd><%= race.round %></dd>
+  <dt>Трасса</dt><dd><%= race.circuit %></dd>
+  <dt>Страна</dt><dd><%= race.country %></dd>
+  <dt>Дата</dt><dd><%= race.date %></dd>
+  <dt>Внешний ID</dt><dd><%= race.externalId %></dd>
+</dl>
+
+<p><a href="/<%= token ? '?token=' + token : '' %>">К списку гонок</a></p>
+
+<%- include('partials/footer') %>

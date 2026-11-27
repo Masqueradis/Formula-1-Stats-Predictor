@@ -1,14 +1,40 @@
+const logger = require('../utils/logger');
+
+function wantsHtml(req) {
+  if (req.path === '/api' || req.path.startsWith('/api/')) return false;
+  return String(req.headers.accept || '').includes('text/html');
+}
+
+function viewLocals(req, extra = {}) {
+  return {
+    user: req.user || null,
+    token: typeof req.query.token === 'string' ? req.query.token : '',
+    ...extra,
+  };
+}
+
 function notFound(req, res, next) {
-  res.status(404).json({
+  if (wantsHtml(req)) {
+    return res.status(404).render('404', viewLocals(req, { title: 'Страница не найдена' }));
+  }
+  return res.status(404).json({
     success: false,
     error: `Route ${req.method} ${req.originalUrl} not found`,
   });
 }
 
-const logger = require('../utils/logger');
-
 function errorHandler(err, req, res, next) {
   logger.error('http.error', { message: err.message, stack: err.stack });
+
+  if (wantsHtml(req)) {
+    return res.status(err.status || 500).render(
+      '500',
+      viewLocals(req, {
+        title: 'Ошибка сервера',
+        message: err.message || 'Internal Server Error',
+      }),
+    );
+  }
 
   if (err.name === 'SequelizeForeignKeyConstraintError') {
     return res.status(409).json({
