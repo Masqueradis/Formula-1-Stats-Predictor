@@ -26,7 +26,7 @@
         <td><%= race.date %></td>
         <td><%= race.status %></td>
         <td><%= race.winner ? race.winner.firstName + ' ' + race.winner.lastName : '—' %></td>
-        <td><a href="/views/races/<%= race.id %><%= token ? '?token=' + encodeURIComponent(token) : '' %>">Печать</a></td>
+        <td><a href="/views/races/<%= race.id %>">Печать</a></td>
       </tr>
     <% }); %>
   </tbody>

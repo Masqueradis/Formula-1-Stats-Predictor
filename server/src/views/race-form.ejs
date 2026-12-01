@@ -1,14 +1,13 @@
 <%- include('partials/header') %>
 
 <h1>Добавить гонку</h1>
-<p class="lead">Серверная форма Express + EJS. Отправка идёт на <code>POST /views/races</code> с реальным токеном ADMIN.</p>
+<p class="lead">Серверная форма Express + EJS. Доступ разрешён администратору, вошедшему через <code>/views/login</code>; отправка идёт на <code>POST /views/races</code>.</p>
 
 <% if (error) { %>
   <p class="error"><%= error %></p>
 <% } %>
 
 <form method="post" action="/views/races">
-  <input type="hidden" name="token" value="<%= token %>">
   <label>Название
     <input name="name" value="<%= values.name || '' %>" required maxlength="120">
   </label>

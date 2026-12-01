@@ -5,7 +5,6 @@ import api from '../api'
 import Card from '../components/ui/Card'
 import Spinner from '../components/ui/Spinner'
 import { FALLBACK_STATUSES, fetchOpenMeteoWeather } from '../utils/weather'
-import { viewsUrl } from '../utils/viewsUrl'
 
 const STATUS = {
   finished: { label: 'Завершена', className: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' },
@@ -169,22 +168,12 @@ export default function CalendarPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <h1 className="text-2xl font-bold text-foreground dark:text-foreground-dark">Календарь Гран-при</h1>
-        <div className="flex flex-wrap gap-2">
-          <a
-            href={viewsUrl('/races')}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="rounded-lg bg-primary/10 px-3 py-1.5 text-xs font-bold text-primary transition-colors hover:bg-primary/20 dark:bg-accent/10 dark:text-accent dark:hover:bg-accent/20"
-          >
-            HTML-версия →
-          </a>
-          <Link
-            to="/history"
-            className="rounded-lg bg-primary/10 px-3 py-1.5 text-xs font-bold text-primary transition-colors hover:bg-primary/20 dark:bg-accent/10 dark:text-accent dark:hover:bg-accent/20"
-          >
-            История 2000–2025 →
-          </Link>
-        </div>
+        <Link
+          to="/history"
+          className="rounded-lg bg-primary/10 px-3 py-1.5 text-xs font-bold text-primary transition-colors hover:bg-primary/20 dark:bg-accent/10 dark:text-accent dark:hover:bg-accent/20"
+        >
+          История 2000–2025 →
+        </Link>
       </div>
 
       {races.length === 0 ? (

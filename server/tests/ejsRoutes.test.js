@@ -9,7 +9,13 @@ jest.mock('../src/services/raceService', () => ({
   create: jest.fn(),
 }));
 
+jest.mock('../src/services/authService', () => ({
+  ...jest.requireActual('../src/services/authService'),
+  login: jest.fn(),
+}));
+
 const raceService = require('../src/services/raceService');
+const authService = require('../src/services/authService');
 const app = require('../src/app');
 const logger = require('../src/utils/logger');
 
@@ -30,6 +36,8 @@ const sampleRace = {
   results: [],
 };
 
+const cookieFor = (token) => `view_token=${token}`;
+
 describe('EJS-представления в существующем приложении', () => {
   let errorSpy;
 
@@ -46,6 +54,9 @@ describe('EJS-представления в существующем прило�
     raceService.getAll.mockResolvedValue([sampleRace]);
     raceService.getById.mockResolvedValue(sampleRace);
     raceService.create.mockResolvedValue({ id: 8, ...sampleRace });
+    authService.login.mockResolvedValue({
+      data: { token: adminToken, user: { id: 1, email: 'admin@f1.test', role: 'ADMIN' } },
+    });
   });
 
   test('GET /views/races — HTML-календарь на данных PostgreSQL', async () => {
@@ -80,34 +91,111 @@ describe('EJS-представления в существующем прило�
     expect(errorSpy).toHaveBeenCalledWith('http.error', expect.objectContaining({ message: expect.any(String) }));
   });
 
-  test('GET /views/races/new без токена — 401', async () => {
-    const res = await request(app).get('/views/races/new').expect(401);
-    expect(res.text).toContain('Требуется вход');
+  test('GET /views/login — форма входа без токена в адресе', async () => {
+    const res = await request(app).get('/views/login').expect(200);
+    expect(res.text).toContain('<form method="post" action="/views/login">');
+    expect(res.text).toContain('name="email"');
+    expect(res.text).toContain('name="password"');
+    expect(res.text).not.toContain('value="eyJ');
   });
 
-  test('GET /views/races/new с токеном USER — 403', async () => {
-    const res = await request(app).get('/views/races/new?token=' + userToken).expect(403);
+  test('POST /views/login — реальный authService.login и httpOnly-кука', async () => {
+    const agent = request.agent(app);
+    const res = await agent
+      .post('/views/login')
+      .type('form')
+      .send({ email: 'admin@f1.test', password: 'secret' })
+      .expect(303);
+
+    expect(authService.login).toHaveBeenCalledWith({ email: 'admin@f1.test', password: 'secret' });
+    expect(res.headers.location).toBe('/views/races');
+    expect(String(res.headers['set-cookie'])).toContain('view_token=');
+    expect(String(res.headers['set-cookie'])).toContain('HttpOnly');
+    expect(String(res.headers['set-cookie'])).toContain('Path=/views');
+
+    const form = await agent.get('/views/races/new').expect(200);
+    expect(form.text).toContain('admin@f1.test');
+    expect(form.text).toContain('Выйти');
+    expect(form.text).not.toContain('name="token"');
+  });
+
+  test('POST /views/login — неверные данные показывают ошибку без куки', async () => {
+    authService.login.mockResolvedValue({ error: 'Неверный email или пароль', status: 401 });
+    const res = await request(app)
+      .post('/views/login')
+      .type('form')
+      .send({ email: 'admin@f1.test', password: 'wrong' })
+      .expect(401);
+
+    expect(res.text).toContain('Неверный email или пароль');
+    expect(res.headers['set-cookie']).toBeUndefined();
+  });
+
+  test('POST /views/login — next остаётся внутри /views', async () => {
+    const safe = await request(app)
+      .post('/views/login')
+      .type('form')
+      .send({ email: 'admin@f1.test', password: 'secret', next: '/views/races/new' })
+      .expect(303);
+    expect(safe.headers.location).toBe('/views/races/new');
+
+    const unsafe = await request(app)
+      .post('/views/login')
+      .type('form')
+      .send({ email: 'admin@f1.test', password: 'secret', next: 'https://evil.test/' })
+      .expect(303);
+    expect(unsafe.headers.location).toBe('/views/races');
+  });
+
+  test('GET /views/logout — сброс куки и редирект на вход', async () => {
+    const res = await request(app)
+      .get('/views/logout')
+      .set('Cookie', cookieFor(adminToken))
+      .expect(303);
+    expect(res.headers.location).toBe('/views/login');
+    expect(String(res.headers['set-cookie'])).toContain('view_token=;');
+  });
+
+  test('GET /views/races/new без куки — редирект на /views/login?next', async () => {
+    const res = await request(app).get('/views/races/new').expect(302);
+    expect(res.headers.location).toBe('/views/login?next=%2Fviews%2Fraces%2Fnew');
+  });
+
+  test('GET /views/races/new с кукой USER — 403', async () => {
+    const res = await request(app)
+      .get('/views/races/new')
+      .set('Cookie', cookieFor(userToken))
+      .expect(403);
     expect(res.text).toContain('Недостаточно прав');
   });
 
-  test('GET /views/races/new с токеном ADMIN — форма со скрытым токеном', async () => {
-    const res = await request(app).get('/views/races/new?token=' + adminToken).expect(200);
+  test('GET /views/races/new с кукой ADMIN — форма без скрытого токена', async () => {
+    const res = await request(app)
+      .get('/views/races/new')
+      .set('Cookie', cookieFor(adminToken))
+      .expect(200);
     expect(res.text).toContain('<form');
     expect(res.text).toContain('name="name"');
-    expect(res.text).toContain(`value="${adminToken}"`);
+    expect(res.text).not.toContain('name="token"');
+    expect(res.text).not.toContain(adminToken);
   });
 
-  test('POST /views/races без токена — 401, сервис не вызван', async () => {
-    await request(app).post('/views/races').type('form').send({ name: 'Test GP' }).expect(401);
-    expect(raceService.create).not.toHaveBeenCalled();
-  });
-
-  test('POST /views/races с ADMIN — нормализация req.body и редирект', async () => {
+  test('POST /views/races без куки — редирект на вход, сервис не вызван', async () => {
     const res = await request(app)
       .post('/views/races')
       .type('form')
+      .send({ name: 'Test GP' })
+      .expect(302);
+    expect(res.headers.location).toBe('/views/login?next=%2Fviews%2Fraces');
+    expect(raceService.create).not.toHaveBeenCalled();
+  });
+
+  test('POST /views/races с кукой ADMIN — нормализация req.body и редирект', async () => {
+    const res = await request(app)
+      .post('/views/races')
+      .set('Cookie', cookieFor(adminToken))
+      .type('form')
       .send({
-        token: adminToken,
         name: '  Test GP  ',
         circuit: '  Test Circuit  ',
         country: '  Test Country  ',
@@ -131,8 +219,9 @@ describe('EJS-представления в существующем прило�
     raceService.create.mockRejectedValue(Object.assign(new Error('Некорректные данные'), { status: 400 }));
     const res = await request(app)
       .post('/views/races')
+      .set('Cookie', cookieFor(adminToken))
       .type('form')
-      .send({ token: adminToken, name: '  Broken GP  ', circuit: 'C', season: '2026', round: '1' })
+      .send({ name: '  Broken GP  ', circuit: 'C', season: '2026', round: '1' })
       .expect(400);
     expect(res.text).toContain('Некорректные данные');
     expect(res.text).toContain('Broken GP');

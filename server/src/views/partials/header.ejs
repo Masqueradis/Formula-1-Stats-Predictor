@@ -11,9 +11,14 @@
     <a class="brand" href="/views/races">Simply lovely · серверные представления</a>
     <nav>
       <a href="/views/races">Календарь</a>
-      <a href="/views/races/new">Серверная форма</a>
       <% if (user) { %>
-        <span class="user"><%= user.email || user.name || 'Администратор' %></span>
+        <% if (user.role === 'ADMIN') { %>
+          <a href="/views/races/new">Серверная форма</a>
+        <% } %>
+        <span class="user"><%= user.email || user.name || 'Пользователь' %></span>
+        <a href="/views/logout">Выйти</a>
+      <% } else { %>
+        <a href="/views/login">Войти</a>
       <% } %>
     </nav>
   </header>

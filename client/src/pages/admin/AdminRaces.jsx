@@ -1,6 +1,6 @@
 import useDocumentTitle from '../../hooks/useDocumentTitle'
 import { useCallback, useEffect, useState } from 'react'
-import api, { getToken } from '../../api'
+import api from '../../api'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
 import ConfirmDialog from '../../components/ui/ConfirmDialog'
@@ -10,7 +10,6 @@ import Select from '../../components/ui/Select'
 import Spinner from '../../components/ui/Spinner'
 import { useToast } from '../../components/ui/useToast'
 import errorMessage from '../../utils/errorMessages'
-import { viewsUrl } from '../../utils/viewsUrl'
 
 const MIN_SEASON = 1950
 const MAX_SEASON = 2100
@@ -136,11 +135,6 @@ export default function AdminRaces() {
 
   const visibleRaces = races
 
-  // Браузер не может задать заголовок Authorization для серверной формы,
-  // поэтому токен ADMIN передаётся в query и скрытом поле EJS-формы.
-  const serverToken = getToken()
-  const serverFormUrl = `${viewsUrl('/races/new')}${serverToken ? `?token=${encodeURIComponent(serverToken)}` : ''}`
-
   const addRace = async (form) => {
     const tempId = `temp-${Date.now()}`
     const payload = toRacePayload(form)
@@ -228,14 +222,6 @@ export default function AdminRaces() {
             Гонки <span className="font-mono text-sm text-muted dark:text-muted-dark">({visibleRaces.length})</span>
           </h2>
           <div className="flex flex-wrap items-end gap-3">
-            <a
-              href={serverFormUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-lg border border-border-soft px-3 py-2 text-xs font-bold text-foreground hover:bg-primary/10 dark:border-border-dark dark:text-foreground-dark dark:hover:bg-accent/10"
-            >
-              Серверная форма →
-            </a>
             <Select label="Сезон" value={seasonFilter} onChange={(e) => setSeasonFilter(e.target.value)}>
               {seasons.map(s => (
                 <option key={s.season} value={String(s.season)}>{s.season}</option>
