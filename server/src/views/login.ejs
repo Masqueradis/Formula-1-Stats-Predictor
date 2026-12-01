@@ -1,8 +1,0 @@
-<%- include('partials/header') %>
-
-<h1>Вход</h1>
-<p class="lead">Учебная имитация авторизации: кнопка ниже выдаёт демо-JWT тем же секретом, что и обычный вход в API.</p>
-<p><a class="button" href="/login?auth=1&next=<%= encodeURIComponent(next) %>">Войти как пользователь</a></p>
-<p>После входа ссылки на страницах несут параметр <code>token</code>.</p>
-
-<%- include('partials/footer') %>

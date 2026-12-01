@@ -1,0 +1,39 @@
+<%- include('partials/header') %>
+
+<h1>Календарь Гран-при</h1>
+<p class="lead">HTML-версия календаря: данные загружены из PostgreSQL через <code>raceService</code>. Сезон: <strong><%= season %></strong>.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Этап</th>
+      <th>Гран-при</th>
+      <th>Трасса</th>
+      <th>Страна</th>
+      <th>Дата</th>
+      <th>Статус</th>
+      <th>Победитель</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <% races.forEach(function (race) { %>
+      <tr>
+        <td><%= race.round %></td>
+        <td><%= race.name %></td>
+        <td><%= race.circuit %></td>
+        <td><%= race.country %></td>
+        <td><%= race.date %></td>
+        <td><%= race.status %></td>
+        <td><%= race.winner ? race.winner.firstName + ' ' + race.winner.lastName : '—' %></td>
+        <td><a href="/views/races/<%= race.id %><%= token ? '?token=' + encodeURIComponent(token) : '' %>">Печать</a></td>
+      </tr>
+    <% }); %>
+  </tbody>
+</table>
+
+<% if (races.length === 0) { %>
+  <p class="lead">Гонок за выбранный сезон нет.</p>
+<% } %>
+
+<%- include('partials/footer') %>

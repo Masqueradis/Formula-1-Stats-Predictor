@@ -1,0 +1,28 @@
+<%- include('partials/header') %>
+
+<h1><%= race.name %></h1>
+<p class="lead">Печатная карточка гонки · этап <%= race.round %> · сезон <%= race.season %></p>
+
+<dl class="details">
+  <dt>Трасса</dt><dd><%= race.circuit || '—' %></dd>
+  <dt>Страна</dt><dd><%= race.country || '—' %></dd>
+  <dt>Дата</dt><dd><%= race.date || '—' %></dd>
+  <dt>Статус</dt><dd><%= race.status || '—' %></dd>
+  <dt>Координаты</dt><dd><%= race.trackLatitude ?? '—' %> / <%= race.trackLongitude ?? '—' %></dd>
+  <dt>Трансляция</dt><dd><%= race.broadcastUrl || '—' %></dd>
+  <dt>Победитель</dt>
+  <dd><%= race.winner ? race.winner.firstName + ' ' + race.winner.lastName : '—' %></dd>
+</dl>
+
+<% if (race.results && race.results.length) { %>
+  <h2>Призёры</h2>
+  <ol>
+    <% race.results.forEach(function (result) { %>
+      <li><%= result.position %>. <%= result.driver.firstName %> <%= result.driver.lastName %></li>
+    <% }); %>
+  </ol>
+<% } %>
+
+<p class="lead">Для печати используйте Ctrl+P — панель навигации скрыта в печатной версии.</p>
+
+<%- include('partials/footer') %>

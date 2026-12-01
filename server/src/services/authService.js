@@ -194,4 +194,4 @@ async function getMe(userId) {
   });
 }
 
-module.exports = { register, verify, resendVerification, login, getMe, publicUser, signToken };
+module.exports = { register, verify, resendVerification, login, getMe, publicUser };

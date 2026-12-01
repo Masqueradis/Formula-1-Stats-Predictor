@@ -1,6 +1,7 @@
 <%- include('partials/header') %>
 
-<h1>404 — страница не найдена</h1>
-<p>Запрошенного маршрута нет. Вернитесь <a href="/">к календарю Гран-при</a>.</p>
+<h1>404 — <%= title %></h1>
+<p><%= typeof message === 'string' ? message : 'Запрошенного маршрута нет.' %></p>
+<p>Вернитесь <a href="/views/races">к серверному календарю</a>.</p>
 
 <%- include('partials/footer') %>

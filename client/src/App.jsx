@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 import { RequireAuth, RequireAdmin, RequireGuest } from './components/RequireAuth'
 import AppLayout from './layout/AppLayout'
+import ErrorBoundary from './components/ErrorBoundary'
 import Spinner from './components/ui/Spinner'
 import DashboardPage from './pages/DashboardPage'
 
@@ -27,6 +28,7 @@ const AdminRaces = lazy(() => import('./pages/admin/AdminRaces'))
 const AdminResults = lazy(() => import('./pages/admin/AdminResults'))
 const AdminUsers = lazy(() => import('./pages/admin/AdminUsers'))
 const AdminSync = lazy(() => import('./pages/admin/AdminSync'))
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
 
 const router = createBrowserRouter([
   {
@@ -84,20 +86,24 @@ const router = createBrowserRouter([
           },
         ],
       },
+
+      { path: '*', element: <NotFoundPage /> },
     ],
   },
 ])
 
 export default function App() {
   return (
-    <Suspense
-      fallback={
-        <div className="flex min-h-screen items-center justify-center">
-          <Spinner label="Загрузка…" />
-        </div>
-      }
-    >
-      <RouterProvider router={router} />
-    </Suspense>
+    <ErrorBoundary>
+      <Suspense
+        fallback={
+          <div className="flex min-h-screen items-center justify-center">
+            <Spinner label="Загрузка…" />
+          </div>
+        }
+      >
+        <RouterProvider router={router} />
+      </Suspense>
+    </ErrorBoundary>
   )
 }

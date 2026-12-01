@@ -28,7 +28,7 @@ app.use('/api', (req, res, next) => {
 
 app.use(requestLogger);
 
-app.use(require('./routes/pageRoutes'));
+app.use('/views', require('./routes/ejsRoutes'));
 
 app.get('/api/health', async (req, res) => {
   const redis = cacheService.isEnabled()

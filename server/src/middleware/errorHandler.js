@@ -1,16 +1,9 @@
 const logger = require('../utils/logger');
+const viewLocals = require('../utils/viewLocals');
 
 function wantsHtml(req) {
   if (req.path === '/api' || req.path.startsWith('/api/')) return false;
   return String(req.headers.accept || '').includes('text/html');
-}
-
-function viewLocals(req, extra = {}) {
-  return {
-    user: req.user || null,
-    token: typeof req.query.token === 'string' ? req.query.token : '',
-    ...extra,
-  };
 }
 
 function notFound(req, res, next) {
@@ -31,6 +24,7 @@ function errorHandler(err, req, res, next) {
       '500',
       viewLocals(req, {
         title: 'Ошибка сервера',
+        status: err.status || 500,
         message: err.message || 'Internal Server Error',
       }),
     );

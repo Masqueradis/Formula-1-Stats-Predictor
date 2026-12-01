@@ -1,7 +1,7 @@
 <%- include('partials/header') %>
 
-<h1>500 — ошибка сервера</h1>
+<h1><%= status || 500 %> — <%= title %></h1>
 <p>Ошибка записана в лог. Причина: <code><%= message %></code></p>
-<p>Вернитесь <a href="/">к календарю Гран-при</a>.</p>
+<p>Вернитесь <a href="/views/races">к серверному календарю</a>.</p>
 
 <%- include('partials/footer') %>

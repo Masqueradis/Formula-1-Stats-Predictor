@@ -4,18 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><%= title %> — Simply lovely</title>
-  <link rel="stylesheet" href="/pz21.css">
+  <link rel="stylesheet" href="/views.css">
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="/">Simply lovely · F1</a>
+  <header class="topbar no-print">
+    <a class="brand" href="/views/races">Simply lovely · серверные представления</a>
     <nav>
-      <a href="/">Гран-при</a>
+      <a href="/views/races">Календарь</a>
+      <a href="/views/races/new">Серверная форма</a>
       <% if (user) { %>
-        <a href="/add<%= token ? '?token=' + token : '' %>">Добавить</a>
-        <span class="user"><%= user.email || user.username || 'Пользователь' %></span>
-      <% } else { %>
-        <a href="/login">Войти</a>
+        <span class="user"><%= user.email || user.name || 'Администратор' %></span>
       <% } %>
     </nav>
   </header>

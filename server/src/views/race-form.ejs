@@ -1,0 +1,49 @@
+<%- include('partials/header') %>
+
+<h1>Добавить гонку</h1>
+<p class="lead">Серверная форма Express + EJS. Отправка идёт на <code>POST /views/races</code> с реальным токеном ADMIN.</p>
+
+<% if (error) { %>
+  <p class="error"><%= error %></p>
+<% } %>
+
+<form method="post" action="/views/races">
+  <input type="hidden" name="token" value="<%= token %>">
+  <label>Название
+    <input name="name" value="<%= values.name || '' %>" required maxlength="120">
+  </label>
+  <label>Трасса
+    <input name="circuit" value="<%= values.circuit || '' %>" required maxlength="120">
+  </label>
+  <label>Страна
+    <input name="country" value="<%= values.country || '' %>" maxlength="120">
+  </label>
+  <label>Дата (гггг-мм-дд)
+    <input name="date" type="date" value="<%= values.date || '' %>">
+  </label>
+  <label>Сезон
+    <input name="season" type="number" min="1950" max="2100" value="<%= values.season || '' %>" required>
+  </label>
+  <label>Этап
+    <input name="round" type="number" min="1" value="<%= values.round || '' %>" required>
+  </label>
+  <label>Статус
+    <select name="status">
+      <% ['scheduled', 'finished', 'cancelled'].forEach(function (status) { %>
+        <option value="<%= status %>" <%= values.status === status ? 'selected' : '' %>><%= status %></option>
+      <% }); %>
+    </select>
+  </label>
+  <label>Широта трассы
+    <input name="trackLatitude" value="<%= values.trackLatitude ?? '' %>">
+  </label>
+  <label>Долгота трассы
+    <input name="trackLongitude" value="<%= values.trackLongitude ?? '' %>">
+  </label>
+  <label>Ссылка на трансляцию
+    <input name="broadcastUrl" value="<%= values.broadcastUrl || '' %>">
+  </label>
+  <button type="submit">Добавить гонку</button>
+</form>
+
+<%- include('partials/footer') %>
